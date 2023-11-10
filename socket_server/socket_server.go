@@ -14,13 +14,14 @@ func handleConnection(conn net.Conn) {
 
 	// Read and process data from the connection
 	buffer := make([]byte, 1024)
-	_, err := conn.Read(buffer)
-	if err != nil {
-		fmt.Println("Error reading data:", err)
-		return
+	for true {
+		_, err := conn.Read(buffer)
+		if err != nil {
+			fmt.Println("Error reading data:", err)
+			return
+		}
+		fmt.Println("Received data:", string(buffer))
 	}
-
-	fmt.Println("Received data:", string(buffer))
 }
 
 func Socket_Server_Start() {
