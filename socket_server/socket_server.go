@@ -6,28 +6,27 @@ import (
 	"os"
 )
 
-func handleConnection(conn net.Conn) {
-	defer conn.Close()
-
-	// Handle incoming connection here
-	fmt.Println("Accepted connection")
-
-	// Read and process data from the connection
-	buffer := make([]byte, 4096)
-	for true {
-		// Reset the buffer to zero by reassigning a new zero-initialized slice
-		buffer = make([]byte, len(buffer))
-
-		_, err := conn.Read(buffer)
-		if err != nil {
-			fmt.Println("Error reading data:", err)
-			return
-		}
-		fmt.Println("Received data:", string(buffer))
+func WriteToSocket(conn net.Conn, buffer []byte) error {
+	// Write data to the socket
+	_, err := conn.Write(buffer)
+	if err != nil {
+		fmt.Println("Error writing to socket:", err)
+		return err
 	}
+
+	return nil
 }
 
-func Socket_Server_Start() {
+func ReadFromSocket(conn net.Conn, buffer []byte) {
+	_, err := conn.Read(buffer)
+	if err != nil {
+		fmt.Println("Error reading data:", err)
+		return
+	}
+	// fmt.Println("Received data:", string(buffer))
+}
+
+func Socket_Server_Start(socketpath string) net.Conn {
 	// Define the socket file path
 	socketPath := "../runtime_master_dds/build/http_socket"
 
@@ -38,7 +37,7 @@ func Socket_Server_Start() {
 	listener, err := net.Listen("unix", socketPath)
 	if err != nil {
 		fmt.Println("Error creating listener:", err)
-		return
+		return nil
 	}
 	defer listener.Close()
 
@@ -52,7 +51,8 @@ func Socket_Server_Start() {
 			continue
 		}
 
-		// Handle each connection in a separate goroutine
-		go handleConnection(conn)
+		// Handle incoming connection here
+		fmt.Println("Accepted connection")
+		return conn
 	}
 }
