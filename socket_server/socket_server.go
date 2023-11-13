@@ -13,8 +13,11 @@ func handleConnection(conn net.Conn) {
 	fmt.Println("Accepted connection")
 
 	// Read and process data from the connection
-	buffer := make([]byte, 1024)
+	buffer := make([]byte, 4096)
 	for true {
+		// Reset the buffer to zero by reassigning a new zero-initialized slice
+		buffer = make([]byte, len(buffer))
+
 		_, err := conn.Read(buffer)
 		if err != nil {
 			fmt.Println("Error reading data:", err)
