@@ -16,7 +16,7 @@ func main() {
 
 	for {
 		fmt.Println("enter Node_ID")
-		var nodeID int
+		var nodeID string
 		fmt.Scanln(&nodeID)
 
 		messageType := "container_command"

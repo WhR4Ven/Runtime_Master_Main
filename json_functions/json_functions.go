@@ -7,7 +7,7 @@ import (
 	"github.com/buger/jsonparser"
 )
 
-func Construct_Container_Command_JSON(nodeID int, messageType, containerName, action string) (string, error) {
+func Construct_Container_Command_JSON(nodeID, messageType, containerName, action string) (string, error) {
 	// Create a map to represent the JSON object
 	jsonObject := map[string]interface{}{
 		"Node_ID":        nodeID,
@@ -26,38 +26,38 @@ func Construct_Container_Command_JSON(nodeID int, messageType, containerName, ac
 	return string(jsonString), nil
 }
 
-func Parse_Container_Response_JSON(buffer []byte) (int64, string, string, string, string, error) {
-	var parsedNodeID int64
-	var parsedMessageType, parsedContainerName, parsedAction, parsedResponse string
+func Parse_Container_Response_JSON(buffer []byte) (string, string, string, string, string, error) {
+
+	var parsedNodeID, parsedMessageType, parsedContainerName, parsedAction, parsedResponse string
 
 	var err error
 
-	parsedNodeID, err = jsonparser.GetInt(buffer, "Node_ID")
+	parsedNodeID, err = jsonparser.GetString(buffer, "Node_ID")
 	if err != nil {
-		return 0, "", "", "", "", fmt.Errorf("Error parsing Node_ID: %v", err)
+		return "", "", "", "", "", fmt.Errorf("Error parsing Node_ID: %v", err)
 	}
 
 	parsedMessageType, err = jsonparser.GetString(buffer, "Message_Type")
 	if err != nil {
-		return 0, "", "", "", "", fmt.Errorf("Error parsing Message_Type: %v", err)
+		return "", "", "", "", "", fmt.Errorf("Error parsing Message_Type: %v", err)
 	}
 	if parsedMessageType != "container_command_response" {
-		return 0, "", "", "", "", fmt.Errorf("Not a response message: %v", err)
+		return "", "", "", "", "", fmt.Errorf("Not a response message: %v", err)
 	}
 
 	parsedContainerName, err = jsonparser.GetString(buffer, "Container_Name")
 	if err != nil {
-		return 0, "", "", "", "", fmt.Errorf("Error parsing Container_Name: %v", err)
+		return "", "", "", "", "", fmt.Errorf("Error parsing Container_Name: %v", err)
 	}
 
 	parsedAction, err = jsonparser.GetString(buffer, "Action")
 	if err != nil {
-		return 0, "", "", "", "", fmt.Errorf("Error parsing Action: %v", err)
+		return "", "", "", "", "", fmt.Errorf("Error parsing Action: %v", err)
 	}
 
 	parsedResponse, err = jsonparser.GetString(buffer, "Response")
 	if err != nil {
-		return 0, "", "", "", "", fmt.Errorf("Error parsing Response: %v", err)
+		return "", "", "", "", "", fmt.Errorf("Error parsing Response: %v", err)
 	}
 
 	return parsedNodeID, parsedMessageType, parsedContainerName, parsedAction, parsedResponse, nil
